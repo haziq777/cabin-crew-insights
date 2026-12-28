@@ -1,0 +1,33 @@
+// Not tested in Power BI. Definitions follow sql/02_kpis.sql.
+
+Sick Rate = DIVIDE(SUM(fact_roster[sick_calls]), SUM(fact_roster[rostered_crew]))
+
+Overtime Share = DIVIDE(SUM(fact_roster[overtime_hours]), SUM(fact_roster[duty_hours]))
+
+Standby Utilisation = DIVIDE(SUM(fact_roster[standby_used]), SUM(fact_roster[standby_available]))
+
+Uncovered Positions = SUM(fact_roster[sick_calls]) - SUM(fact_roster[standby_used])
+
+// BLANK() <= 15 is TRUE in DAX, so unknown delays must be excluded explicitly.
+On Time Rate =
+DIVIDE(
+    COUNTROWS(FILTER(fact_flight, NOT ISBLANK(fact_flight[delay_min]) && fact_flight[delay_min] <= 15)),
+    COUNTROWS(FILTER(fact_flight, NOT ISBLANK(fact_flight[delay_min])))
+)
+
+Short Crew Rate =
+DIVIDE(
+    COUNTROWS(FILTER(fact_flight, fact_flight[actual_crew] < fact_flight[required_crew])),
+    COUNTROWS(fact_flight)
+)
+
+Crew Delay Minutes =
+CALCULATE(SUM(fact_flight[delay_min]), fact_flight[delay_reason] = "Crew")
+
+Training Due 90 Days =
+VAR AsAt = CALCULATE(MAX(fact_roster[duty_date]), REMOVEFILTERS())
+RETURN
+    CALCULATE(
+        COUNTROWS(fact_training),
+        FILTER(fact_training, fact_training[expiry_date] > AsAt && fact_training[expiry_date] <= AsAt + 90)
+    )
