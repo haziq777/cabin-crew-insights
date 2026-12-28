@@ -6,6 +6,8 @@ through to a dashboard, an exception list and a leadership briefing.
 **Southern Skies is a fictional airline. All data is synthetic**, with patterns and data faults planted on purpose.
 The project is not affiliated with any airline.
 
+**[View the live dashboard](https://haziq777.github.io/cabin-crew-insights/)**
+
 ## Run it
 Needs Python 3 and nothing else.
 
